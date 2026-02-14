@@ -66,7 +66,10 @@ def save_image():
     save_path = filedialog.asksaveasfilename(
         defaultextension=".png",
         filetypes=[("PNG files", "*.png"),
-                   ("JPEG files", "*.jpg"),
+                   ("JPEG files", "*.jpeg"),
+                   ("JPG files", "*.jpg"),
+                   ("BMP files", "*.bmp"),
+                   ("GIF files", "*.gif"),
                    ("All files", "*.*")]
     )
 
