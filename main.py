@@ -27,7 +27,7 @@ def resize_w(image, max_width, max_height):
 def open_folder():
     global current_image, current_photo, current_file_path, img_label
 
-    file_path = filedialog.askopenfilename(filetypes=[("Image files", "*.jpg *.jpeg *.png *.bmp *.gif")])
+    file_path = filedialog.askopenfilename(title="Select photo", filetypes=[("Image files", "*.jpg *.jpeg *.png *.bmp *.gif")])
     if not file_path: return
 
     path_box.delete(0, END)
@@ -393,6 +393,45 @@ def smooth_more():
     except Exception as e:
         print(f"Error to apply smooth more filter: {e}")
 
+def add_sticker():
+    global current_image, current_photo, img_label
+
+    file_path = filedialog.askopenfilename(title="Select sticker",filetypes=[("Image files", "*.jpg *.jpeg *.png *.bmp *.gif")])
+    if not file_path: return
+
+    if current_image is None:
+        print("No image to add sticker")
+        return
+
+    try:
+        sticker = Image.open(file_path)
+        result_img = current_image.copy()
+
+        max_sticker_width = int(result_img.width * 0.3)
+        sticker.thumbnail((max_sticker_width, max_sticker_width), Image.Resampling.LANCZOS)
+
+        pos_x = result_img.width - sticker.width - 20
+        pos_y = result_img.height - sticker.height - 20
+
+        if sticker.mode == 'RGBA':
+            result_img.paste(sticker, (pos_x, pos_y), sticker)
+        else:
+            result_img.paste(sticker, (pos_x, pos_y))
+
+        current_image = result_img.copy()
+
+        display_img = resize_w(result_img, 460, 450)
+        current_photo = ImageTk.PhotoImage(display_img)
+
+        if img_label is not None:
+            img_label.config(image=current_photo)
+            img_label.image = current_photo
+
+    except Exception as e:
+        print(f"Error to add sticker: {e}")
+
+
+
 
 window = Tk()
 window.iconbitmap("icon.ico")
@@ -493,6 +532,10 @@ smooth_more_button.place(x=590, y=200)
 smooth_more_scale = ttk.Spinbox(window, from_=1, to=10, width=5)
 smooth_more_scale.set(1)
 smooth_more_scale.place(x=605, y=230)
+
+
+add_sticker_button = ttk.Button(window, text="Add Sticker", command=add_sticker)
+add_sticker_button.place(x=100, y=500)
 
 
 save_button = ttk.Button(window, text="Save", command=save_image)
